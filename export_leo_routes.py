@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 
 try:
+    from leo_routing.scenario.mega_constellation import make_mega_constellation
     from leo_routing.scenario.scenario import make_small_constellation
 except ModuleNotFoundError as error:
     # 子仓库提供独立脚本入口，但几何校验仍复用主项目实现。未安装主项目时，
@@ -22,6 +23,7 @@ except ModuleNotFoundError as error:
     if not (project_src / 'leo_routing').is_dir():
         raise ModuleNotFoundError('请安装 leo_routing，或将本工具放在主项目的 external 子目录中') from error
     sys.path.insert(0, str(project_src))
+    from leo_routing.scenario.mega_constellation import make_mega_constellation
     from leo_routing.scenario.scenario import make_small_constellation
 
 
@@ -33,9 +35,11 @@ def load_run(directory: Path) -> dict:
     """
     config = json.loads((directory / 'config.json').read_text(encoding='utf-8-sig'))
     scenario = config.get('scenario', {})
-    if scenario.get('kind') != 'small_constellation' or not {'stations', 'pairs'} <= scenario.keys():
-        raise ValueError(f'{directory}: 缺少可复原的 small_constellation 场景配置')
-    _, geometry, _, _ = make_small_constellation(config.get('seed', 7), scenario)
+    kind = scenario.get('kind')
+    if kind not in {'small_constellation', 'mega_constellation'} or not {'stations', 'pairs'} <= scenario.keys():
+        raise ValueError(f'{directory}: 缺少可复原的星座场景配置')
+    builder = make_mega_constellation if kind == 'mega_constellation' else make_small_constellation
+    _, geometry, _, _ = builder(config.get('seed', 7), scenario)
     nodes = [{'id': node, 'name': geometry.node_names[node],
               'kind': 'ground' if node in geometry.stations else 'satellite'} for node in geometry.nodes]
     frames = []

@@ -31,7 +31,7 @@ function projectActivate(scenario) {
     prepareGroundStations(groundStations); renderGroundStationControls();
 }
 
-// 与 CircularConstellation.position_eci_m 和 GroundAccessGeometry.positions 使用同一公式。
+// 与 CircularConstellation.position_eci_m 和 WalkerMegaGeometry.positions 使用同一公式。
 // 旧模板的 STK 历元/GMST 初相位不能用于本项目；角度由保存的格林尼治角与自转率给定。
 updateSatellites = function() {
     if(!projectScenario){satellites=[];return;}
